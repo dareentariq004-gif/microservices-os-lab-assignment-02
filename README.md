@@ -95,3 +95,87 @@ https://github.com/dareentariq004-gif/microservices-os-lab-assignment-02
 
 ## 10. Author
 Developed as part of the Operating Systems Lab Assignment 02.
+
+## Assignment 3 – VPS Deployment
+
+### 1. VPS Environment
+
+The Customer Microservice was deployed using iximiuz Labs Docker Playground.
+
+- VPS Provider: iximiuz Labs
+- Operating System: Ubuntu 24.04 LTS
+- Java Version: OpenJDK 17
+- Containerization: Docker
+- Database: MySQL 8.0
+
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/dareentariq004-gif/microservices-os-lab-assignment-02.git
+
+cd microservices-os-lab-assignment-02/Customer
+```
+
+### 3. Download the Customer JAR
+
+The pre-built JAR file was downloaded from GitHub Releases:
+
+```bash
+mkdir -p build/libs
+
+wget -O "build/libs/Customer -0.0.1-SNAPSHOT.jar" "https://github.com/dareentariq004-gif/microservices-os-lab-assignment-02/releases/download/v1.0-assignment3/Customer.-0.0.1-SNAPSHOT.jar"
+```
+
+### 4. Build the Docker Image
+
+```bash
+docker build -t customer-service:1.2 .
+```
+
+### 5. Create a Docker Network
+
+```bash
+docker network create customer-net
+```
+
+### 6. Run the MySQL Database
+
+```bash
+docker run -d --name customer-db --network customer-net -e MYSQL_ROOT_PASSWORD=root123 -e MYSQL_DATABASE=customardb -p 3306:3306 mysql:8.0
+```
+
+### 7. Run the Customer Microservice
+
+```bash
+docker run -d --name customer-container --network customer-net -p 7777:7777 -e SPRING_DATASOURCE_URL="jdbc:mysql://customer-db:3306/customardb?serverTimezone=UTC" -e SPRING_DATASOURCE_USERNAME=root -e SPRING_DATASOURCE_PASSWORD=root123 -e EUREKA_CLIENT_ENABLED=false customer-service:1.2
+```
+
+### 8. Verify the Deployment
+
+Check the running containers:
+
+```bash
+docker ps
+```
+
+Test the Customer API from the VPS:
+
+```bash
+curl http://localhost:7777/customers
+```
+
+The API returned a successful response. The database was initially empty, so the response was:
+
+```json
+[]
+```
+
+### 9. VPS Deployment URL
+
+The Customer API was exposed using iximiuz port forwarding.
+
+**Temporary Public API URL:**
+
+https://6b0fe3cecf0b28df1fd15ba1-688a89.node-eu-11b2.iximiuz.com/customers
+
+**Note:** iximiuz Labs Playground is a temporary environment. The public URL is not a permanent production endpoint and may stop working when the Playground session expires.
